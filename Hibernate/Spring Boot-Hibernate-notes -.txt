@@ -1,0 +1,237 @@
+e##############################
+What is Spring boot
+################################
+
+Spring Boot is an open-source Java-based framework used to create stand-alone applications quickly and easily with minimal configuration.
+
+
+Spring Boot Stand-Alone Application:
+-------------------------------------------
+-> You just run a main() method like any regular Java program.
+-> It includes an embedded server (e.g., Tomcat) in the application itself.
+-> No need to install or configure any external server separately.
+
+
+
+Example:
+@SpringBootApplication
+public class MyApp {
+    public static void main(String[] args) {
+        SpringApplication.run(MyApp.class, args);  // Starts embedded server
+    }
+}
+
+When you run above program
+	a. Starts up the embedded server.
+	b. Deploys your app on it.
+	c. Listens to HTTP requests (like a web server).
+
+Note: Since Spring boot is stand alone application, we package the application as jar file
+
+
+##########################
+What is Spring MVC?
+##########################
+-> Spring MVC stands for Spring Model-View-Controller.
+—> It's a web framework in the Spring used to build web applications using the MVC design pattern.
+
+How Spring MVC Works:
+--------------------------
+a. User sends a request (/home) or from html form.
+b. DispatcherServlet (front controller) catches the request.
+c. Finds the matching controller method using annotations like @GetMapping.
+d. Executes logic and prepares data (Model).
+c. Returns a view.
+
+
+Spring Boot Annotations
+---------------------------
+1. What is @RequestMapping?
+
+a. It’s a Spring MVC annotation used to map HTTP requests to handler methods or classes in your controller.
+b. It tells Spring which URL (path) a particular method or class should handle.
+
+
+2. What is @RequestParam?
+
+a. It’s an annotation used in controller method parameters.
+b. It binds HTTP request parameters (query parameters or form data) to method arguments.
+c. It extracts values from the URL or form and passes them into your controller method.
+
+3. What is @Service?
+
+a. @Service is a Spring stereotype annotation.
+b. It marks a class as a Service component in the Service Layer of your application.
+c. Spring will detect it during component scanning and create an instance (bean) of that class in the Spring IOC container
+d. It makes your class eligible for dependency injection.
+
+
+4. What is @Component?
+
+a. @Component is a generic Spring annotation to mark a class as a Spring-managed bean.
+b. When you annotate a class with @Component, Spring will detect it during component scanning and create an instance (bean) of that class in the Spring IOC container.
+c. It makes your class eligible for dependency injection.
+
+5. What is @Controller?
+
+a. @Controller is a Spring MVC stereotype annotation used to mark a class as a web controller.
+b. Acts as mediator layer in MVC Architecture 
+
+6. What is Model?
+
+a. It's part of the MVC (Model-View-Controller) pattern.
+b. It allows the controller to send data (attributes) to the view.
+c. The view can then access and display that data.
+d. Model in Spring is an interface, not a class
+
+7. What is ModelMap in Spring MVC?
+
+a. ModelMap is a special object provided by Spring MVC to pass data from your controller to the view layer (like JSP, Thymeleaf, etc.).
+b. It behaves like a Map (key-value pairs)
+
+
+
+#######################################
+what is JSTL tags?
+-> Using JSTL we can write java code in the form of tags inside JSP pages
+-> This makes non java developer to embed java code inside JSP
+
+Example:
+<c:out value="hello"></c:out>
+#######################################
+
+
+What are web service/ API / Restful service?
+
+1. Integration-Friendly
+→ Helps integrate heterogeneous (different tech stacks) or homogeneous (same stack) applications seamlessly.
+
+2. Accelerates Development
+→ Reduces development time by enabling third-party integrations (e.g., payment gateways, social logins, SMS/email services).
+
+3. Cross-Platform Scalability
+→ Easily supports multiple front-end clients like Android, iOS, Web browsers, or even IoT devices via standard HTTP/JSON communication.
+
+What is JSON (Javascript Object Notation)?
+##########################################
+-> Format: Key-Value pairs
+-> Language-independent (used with Java, Python, JS, etc.)
+-> Supports:
+a. Strings
+b. Numbers
+c. Booleans
+d. Arrays
+e. Objects
+f. null
+
+Example 
+##########
+
+{
+  "name": "John",
+  "age": 30,
+  "isEmployee": true,
+  "skills": ["Java", "Spring Boot", "REST"],
+  "address": {
+    "city": "Bangalore",
+    "pincode": 560001
+  }
+}
+
+Types of web services
+#####################
+1. SOAP web services
+-> Simple Object Access Protocol
+-> Will exchange data between applications using XML
+-> Difficult to implement
+
+2. Restful webservices
+-> Data exchange between application will be done using JSON (We can also use xml)
+-> Easy to implement
+
+Note: Spring boot makes restful webservice implementation easy
+
+
+###################
+Definitions
+###############
+a. ResponseEntity helps us send both the required HTTP status code and response data (usually in JSON format).
+b. @RequestBody is an annotation in Spring used to bind the HTTP request body (usually in JSON format) to a Java object.
+c. @RestController It is used to create RESTful web services that return data in JSON format
+d. @PostMapping is a Spring MVC annotation used to handle HTTP POST requests.
+It is typically used when you want to submit or create new data, such as inserting a record into the database.
+e. Status Code: 201 Created is an HTTP response status code indicating that a resource has been successfully created as a result of a POST request.
+
+####################################
+Pagination & Sorting in Spring boot - JPARepository
+###################################
+
+-----------
+Pagination
+-----------
+#######################
+Sorting 
+###################
+Step 1: Use the mentioned url in postman with option get
+http://localhost:8080/api/v1/employee?pageNo=0&pageSize=5&sortBy=email&sortDir=desc
+
+Step 2: Create a method inside EmployeeControllerApi class
+@GetMapping
+	public ResponseEntity<APIResponse<List<Employee>>> fetchAllRegistrations(
+				@RequestParam(value = "pageNo",  defaultValue = "0", required = false) int pageNo,
+				@RequestParam(value = "pageSize",  defaultValue = "5", required = false) int pageSize,
+				@RequestParam(value = "sortBy",  defaultValue = "id", required = false) String sortBy,
+				@RequestParam(value = "sortDir",  defaultValue = "asc", required = false) String sortDir
+			){
+		List<Employee> employees = employeeService.getRegistrations(pageNo,pageSize,sortBy,sortDir);
+		APIResponse<List<Employee>> response = new APIResponse<>();
+		response.setMessage("Employee Records");
+		response.setStatus(200);
+		response.setData(employees);
+		
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+
+
+Note:
+======
+
+✅ page.getNumber()
+What it returns: Current page number (0-based index).
+
+Example: If you're on the first page, it returns 0.
+
+✅ page.getSize()
+What it returns: The size of the page — i.e., how many records per page were requested.
+
+Example: If PageRequest.of(0, 10) → returns 10.
+
+✅ page.getTotalPages()
+What it returns: Total number of pages based on total elements and page size.
+
+Example: If there are 50 elements and page size is 10 → returns 5.
+
+✅ page.getTotalElements()
+What it returns: Total number of records (rows) in the entire result set (not just the current page).
+
+Example: 123, even if you're on a page showing just 10.
+
+✅ pageable.getPageNumber()
+What it returns: The page number in the Pageable request.
+
+Same as page.getNumber() (they are effectively equal).
+
+Why used separately? – You might use this before executing the query, as it's directly from the request.
+
+✅ pageable.getPageSize()
+What it returns: Page size from the Pageable request.
+
+Same as page.getSize(), but again taken from the request object.
+
+#####################################
+Spring Validation - Validates Use inputs
+####################################
+
+
+
+

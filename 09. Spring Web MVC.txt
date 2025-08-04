@@ -1,0 +1,855 @@
+===============
+Spring Web MVC
+===============
+
+-> It is one module available in Spring Framework
+
+-> Spring Web MVC is used to develop 2 types of applications
+
+			1) Web Applications  ( C 2 B )
+
+				Ex: Gmail, facebook, naukri
+
+			2) Distributed Applications ( B 2 B )
+
+				Ex:
+
+						MakeMyTrip ---------> IRCTC
+
+						Passport ----------> AADHAR
+
+
+-> Web & Distributed applications developement made easy
+
+-> Form Data Binding To Java Objects
+
+-> Flexibility in Form Binding (Type casting will be done)
+
+-> Form Validations (Server Validation)
+
+-> Supports Multiple Presentation Technologies (Ex: Jsp & thymeleaf )
+
+-> Embedded Servers ( Default: Tomcat )
+
+=============================
+Spring Web MVC Architecture
+==============================
+
+1) Dispatcher Servlet  : It acts as a front controller
+
+2) HandlerMapper : It will identify which request should be processed by which controller and which method
+
+3) Controller : It will handle request and decides response to send using ModelAndView object.
+
+4) ModelAndView : Model represents data in key-value format. View Represents logical file name to display.
+
+5) View Resolver : It is used to identify physical location of view files
+
+6) View : It is used to render model data on view file.
+
+
+===========================================
+Building First Spring Web MVC Application
+===========================================
+
+1) Create Spring Boot application with below dependencies
+
+		a) spring-boot-starter-web
+		b) tomcat-embed-jasper
+		c) spring-boot-devtools
+
+2) Create Controller class using @Controller annotation
+
+3) Write required methods in Controller class and bind them to Http Request Methods
+
+4) Create Presentation file ( jsp ) with presentation logic
+
+5) Configure View Resolver in application.properties file
+
+6) Run the application and test it.
+
+<dependency>
+    <groupId>org.apache.tomcat.embed</groupId>
+    <artifactId>tomcat-embed-jasper</artifactId>
+</dependency>
+
+
+==================================
+Query Paramters / Request Params
+===================================
+
+=> To send data to server in URL
+=> Key Value format
+=> will present At end of the URL
+=> Starts with ? symbol
+=> Will be seperated by & symbol
+
+	URL : www.ashokitech.com/course?name=sbms&trainer=ashok
+
+=> To Read query params we will use @RequestParam annotation
+
+=================================Query Param Example==============================
+@Controller
+public class BookController {
+
+	// http://localhost:8080/msg?name=ashok
+
+	@GetMapping("/msg")
+	public ModelAndView getMsg(@RequestParam String name) {
+
+		String msgTxt = name + ", Good Evening";
+
+		ModelAndView mav = new ModelAndView();
+		mav.addObject("msg", msgTxt);
+
+		mav.setViewName("index");
+
+		return mav;
+	}
+
+	// http://localhost:8080/book?name=spring&author=johnson
+
+	@GetMapping("/book")
+	public ModelAndView getBookData(@RequestParam String name, @RequestParam String author) {
+
+		System.out.println("Name :: " + name);
+		System.out.println("Author ::" + author);
+
+		ModelAndView mav = new ModelAndView();
+		mav.addObject("msg", name + " By " + author + " is out of stock...");
+
+		mav.setViewName("index");
+
+		return mav;
+	}
+}
+
+
+==================================
+Path Paramters / URI Params
+===================================
+
+=> To send data to server in URL
+=> It will represent data directley (no keys)
+=> Can present anywhere in uRL
+=> Starts with / symbol
+
+	URL : www.ashokitech.com/course/sbms/
+
+=> To Read query params we will use @PathVariable annotation
+
+=========================== Path Param Example ======================================
+@Controller
+public class CarController {
+
+	// http://localhost:8080/car/101/hyd
+	@GetMapping("/car/{carId}/hyd")
+	public ModelAndView getCarColor(@PathVariable Integer carId) {
+		ModelAndView mav = new ModelAndView();
+
+		String color = null;
+
+		if (carId >= 100) {
+			color = "Red";
+		} else {
+			color = "Black";
+		}
+
+		mav.addObject("msg", "Car Color is :" + color);
+
+		mav.setViewName("index");
+
+		return mav;
+	}
+
+	// http://localhost:8080/stock/benz/location/hyd
+
+	@GetMapping("/stock/{brand}/location/{loc}")
+	public ModelAndView getCarStock(@PathVariable String brand, @PathVariable String loc) {
+
+		ModelAndView mav = new ModelAndView();
+
+		mav.addObject("msg", "In " + loc + " " + brand + " cars Out Of Stock");
+
+		mav.setViewName("index");
+		return mav;
+	}
+
+}
+==============================================================================================
+
+We can develop controller methods in 2 ways
+=============================================================================================
+
+1) By Taking ModelAndView as return type
+
+2) By taking String as return type
+
+====================================2 approches=================================================
+@Controller
+public class MyController {
+	
+	@GetMapping("/welcome")
+	public ModelAndView getWelcomeMsg(@RequestParam String name) {
+
+		String msgTxt = name + ", Welcome to Ashok IT..";
+
+		ModelAndView mav = new ModelAndView();
+		mav.addObject("msg", msgTxt);
+
+		mav.setViewName("index");
+
+		return mav;
+	}
+	
+	
+	@GetMapping("/greet")
+	public String getGreetMsg(@RequestParam String name, Model model) {
+		
+		model.addAttribute("msg", name+", Good Evening...!!");
+		
+		return "index";
+	}
+}
+
+Note: Method return type is string which represents logical view name. Model is used to send data from controller to UI in key-value format.
+
+
+==================
+Forms development
+==================
+
+=> Forms are essential part in web applications
+
+=> Forms are used to collect data from user to perform business operation
+
+
+
+=================================== index.jsp =======================================
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+	pageEncoding="ISO-8859-1"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="ISO-8859-1">
+<title>Insert title here</title>
+</head>
+<body>
+
+
+	<font color='green'>${msg}</font>
+	<h3>User Form</h3>
+
+	<form action="user" method="POST">
+
+		<table>
+			<tr>
+				<td>Name:</td>
+				<td><input type="text" name="name" /></td>
+			</tr>
+			<tr>
+				<td>Email:</td>
+				<td><input type="email" name="email" /></td>
+			</tr>
+			<tr>
+				<td>Phno:</td>
+				<td><input type="number" name="phno" /></td>
+			</tr>
+			<tr>
+				<td></td>
+				<td><input type="submit" value="Submit" /></td>
+			</tr>
+
+		</table>
+
+	</form>
+
+</body>
+</html>
+=====================================UserController.java========================================
+
+package in.ashokit.controller;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+
+import in.ashokit.binding.User;
+
+@Controller
+public class UserController {
+
+	@GetMapping("/")
+	public String loadForm(HttpServletRequest req) {
+
+		return "index";
+	}
+
+	@PostMapping("/user")
+	public String handleSubmitBtn(User user, Model model) {
+
+		System.out.println(user);
+		
+		// save in database
+
+		model.addAttribute("msg", "User Saved");
+
+		return "index";
+	}
+}
+================================================================================================
+
+=> Spring Web MVC module provided Form Tag library to simplify forms development
+
+<form:form/>
+
+<form:input/>
+
+<form:password/>
+
+<form:radiobutton/>
+
+<form:select/>
+
+<form:checkbox/>
+
+=> To use web mvc form tag library we have to use below directive
+
+	<%@ taglib uri="http://www.springframework.org/tags/form" prefix="form"%>
+
+================================================================================================
+
+Requirement : Develop student web application with below functionality
+
+1) Student Registration - Store in Database
+
+				a) Name - textfield
+				b) Email - textfield
+				c) gender - radiobuttons
+				d) course - drop down
+				e) timings - checkboxes
+
+2) View Students - display all registered students details in web page
+
+
+================================================================================================
+
+1) Create SpringBoot application with below dependencies
+
+			a) web-starter
+			b) datajpa-starter
+			c) h2
+			d) devtools
+			e) jstl
+			f) tomcat-embed-jasper
+
+2) Create Entity class & repository interface to store the data
+
+3) Create Controller class to handle request & response
+
+4) Create View Files using JSP
+
+5) Configure below properties in application.properties / yml file
+
+6) Run the application and test it.
+
+
+Project Code : https://github.com/ashokitschool/Spring_WEB_MVC_FORM_APP
+
+==========
+Thymeleaf
+==========
+
+=> Thymeleaf we can use as presentation technology in Spring Web MVC based applications.
+
+=> Thymeleaf is an alternate of JSP
+
+=> JSP files can't be executed in browser directley. JSP page should be converted into Servlet for execution.
+
+=> Thymeleaf is a template engine which can be used in HTML pages directley
+
+=> HTML pages will execute in browser directley.
+
+			HTML + Thymeleaf = Dynamic Web Pages
+
+=>  Performance wise Thmyleaf pages are faster than jsp pages
+
+=> Thmyleaf introduced to overcome the problems of JSP.
+
+
+=> To use Thymleaf in boot application we need to add below starter
+
+			'spring-boot-starter-thymleaf'
+
+======================================
+Application Development with thymeleaf
+======================================
+
+1) Create boot app with below dependencies
+
+			a) web-starter
+			b) thymeleaf-starter
+			c) devtools
+
+2) Create Spring Controller with Required methods
+
+3) Create Thymeleaf templates under src/main/resources/templates folder 
+				(file extension is .html)
+
+4) Run the application and test it.
+
+
+Git Repo URL : https://github.com/ashokitschool/springboot_thyemleaf_app.git
+
+
+=============================================
+How to configure Jetty as Embedded Server ?
+=============================================
+
+1) Exclude starter-tomcat from starter-web dependency
+
+2) Add jetty-starter in pom.xml file 
+
+	<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>spring-boot-starter-tomcat</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-jetty</artifactId>
+		</dependency>
+
+
+================================================================================
+How to send direct response from Spring Controller without using View Pages ?
+===============================================================================
+
+=> By using @ResponseBody annotation in Spring Controller class method we can send direct response to client.
+
+@Controller
+public class MessageController {
+
+	@GetMapping("/welcome")
+	@ResponseBody
+	public String getWelcomeMsg() {
+		return "Welcome to Ashok IT..!!";
+	}
+
+	@GetMapping("/greet")
+	public String getGreetMsg(Model model) {
+		model.addAttribute("msg", "Good Evening");
+		return "index";
+	}
+}
+
+
+Note : @Controller + @ResponseBody = @RestController
+
+=> @RestController is used to send direct response to client without any view files.
+
+========================================
+What is Interceptor in Spring Web MVC ?
+========================================
+
+-> We can use Interceptor to perform pre-processing and post-processing of every request
+
+			Pre-Processing : Before Request Procesing by Controller method
+
+			Post-Processing : After request processed by controller method
+
+-> Using Interceptor we can trap each and every request
+
+		
+Use case for Interceptor
+-------------------------
+1) Calculate Each Request processing time
+
+2) Log Each Request and Response details
+
+3) Request Authentication etc...
+
+========================================
+Exception Handling in Spring Web MVC
+========================================
+-> Exception means un-expected and un-wanted situation
+
+-> Exception distrubs normal flow of our application execution
+
+-> When exception occurs then our program will terminate abnormally
+
+-> As a developer we should handle exception to achieve graceful termination of our application.
+
+-> To handle exceptions, Java provided below keywords
+
+1) try
+2) catch
+3) throw
+4) throws
+5) finally
+
+=> @ControllerAdvice + @ResponseBody = @RestControllerAdvice (for global work)
+
+=> To handle Exceptions in Spring Web MVC application then we can create a method and we can use below annotation
+
+					@ExceptionHandler
+
+=> When exception occurs then we will redirect user to error page like below.
+
+@ControllerAdvice
+public class GlobalExceptionHandler {
+
+	@ExceptionHandler(value = Exception.class)
+	public ModelAndView handleAE(Exception ex) {
+		ModelAndView mav = new ModelAndView();
+		mav.setViewName("page");
+		return mav;
+	}
+}
+
+-----------------------------null & Arthmetic both------------------- 
+@ExceptionHandler({ NullPointerException.class, ArithmeticException.class })
+	public ModelAndView handleCommonExceptions(Exception ex) {
+	    ModelAndView mav = new ModelAndView("problem");
+	    mav.addObject("error", ex.getClass().getSimpleName() + " occurred: " + ex.getMessage());
+	    return mav;
+	}
+
+
+Note : here error represents our error page which display some message to client to try after sometime.
+
+=============
+Requirement:
+=============
+
+1) Develop one To-Do task application. Application should contains below functionalities
+
+	a) User Registration (Name, Email, Pwd, Gender & Phno )
+
+	b) User Login (Email & Pwd)
+
+	c) Create Task ( Task Name, Date, Timing )
+
+	d) View Tasks
+
+Note: Task Creation & Display Tasks functionality should work based on Logged in user.
+
+e) Logout
+
+
+
+=========================================================================================
+
+1) What is Spring Web MVC ?
+
+- Spring Web MVC is a module of the Spring Framework that follows the Model-  View-Controller (MVC) design pattern. It is used to build web applications by separating application logic, user interface, and request handling.
+
+It acts as a request-driven web framework.
+
+It integrates seamlessly with the rest of the Spring ecosystem.
+
+It uses the DispatcherServlet as the front controller to handle all incoming HTTP requests.
+
+2) Advantages of Spring Web MVC ?
+  ------------------------------
+- Loose Coupling: Follows MVC architecture, clean separation of concerns.
+
+- Annotation-based Configuration: Easy development using annotations like @Controller, @RequestMapping.
+
+- Integrated with Spring Ecosystem: Easily integrates with Spring Security, Spring Data, and ORM tools.
+
+- Flexible View Technology: Supports JSP, Thymeleaf, PDF, etc.
+
+- Interceptor Support: For cross-cutting concerns like logging or authentication.
+
+- "In my current project, I used Spring MVC with Thymeleaf and Spring Security to develop a role-based dashboard with clean separation of concerns."
+
+3) Spring Web MVC Architecture
+  -----------------------------
+
+- DispatcherServlet - Front Controller. It intercepts all HTTP requests and coordinates with other components.
+- HandlerMapper    - Maps incoming requests to appropriate controller methods based on URL patterns.    
+- Controller       - Handles the business logic and returns a `ModelAndView` object. 
+- ModelAndView     - Encapsulates both model (data) and view name to be rendered. 
+- ViewResolver     - Maps the logical view name returned by the controller to the actual view implementation
+- View             - Responsible for rendering the model data, typically using JSP, Thymeleaf, etc. 
+
+Client Request --> DispatcherServlet --> HandlerMapping --> Controller
+                        |                                       |
+                 ViewResolver <------- ModelAndView <----------|
+                        |
+                    Final View (JSP, Thymeleaf, etc.)
+
+4) What is Embedded Server (Ex : Tomcat & Jetty )
+  ------------------------------------------------
+-An embedded server means the web server is packaged within the application JAR/WAR itself — you don’t need to deploy your app to an external server.
+
+-Spring Boot supports embedded servers like Tomcat (default), Jetty, and Undertow.
+
+-It helps in easy deployment, just run the app like a Java program using java -jar.
+
+-“In my project, we used embedded Tomcat with Spring Boot, which made it easier to deploy and manage the app in CI/CD pipelines.”
+
+5) Building Web Application using Spring Boot
+  --------------------------------------------
+- Spring Boot simplifies the development of web applications by providing auto-configuration, starter dependencies, and embedded server support.
+
+Key steps:
+----------
+-Add spring-boot-starter-web dependency.
+
+-Create @RestController or @Controller classes.
+
+-Use @GetMapping, @PostMapping, etc., for request handling.
+
+-Run the application — it starts an embedded Tomcat server automatically.
+
+-"We built a RESTful web app using Spring Boot, connected it to a MySQL DB, and handled CRUD operations using Spring Data JPA."
+
+6) What is @Controller ?
+   --------------------
+-@Controller is a Spring annotation used to mark a class as a web controller that handles HTTP requests and returns a view (like JSP/Thymeleaf).
+-It is part of Spring MVC.
+-Typically used in form-based or template-based applications.
+-Returns view names resolved by a ViewResolver.
+
+-"We used @Controller for our admin dashboard module to return Thymeleaf-based views and dynamic data."
+
+7) What is @GetMapping & @PostMapping ?
+  -------------------------------------
+- @GetMapping("/path") = handles GET requests.
+
+- @PostMapping("/path") = handles POST requests (usually form submissions or data inserts).
+
+8) What is Query Params and how to work with them ? ( @RequestParam )
+  -------------------------------------------------------------------
+- Query parameters are key-value pairs in the URL after the ? symbol.
+- Use @RequestParam to access them:
+
+@GetMapping("/search")
+public String search(@RequestParam String keyword, @RequestParam int limit) {
+    ...
+}
+
+- You can also provide default values and mark parameters optional.
+
+- "We used @RequestParam to filter search results in our product catalog by name and category."
+
+9) What is Path Params and how to work with them ? ( @PathVariable )
+  -------------------------------------------------
+- Path parameters are part of the URL path itself, used to identify a specific resource.
+- Use @PathVariable:
+
+@GetMapping("/users/{id}")
+public String getUser(@PathVariable Long id) {
+    ...
+}
+- "In one API, I used @PathVariable to fetch user profile details by ID passed directly in the URL."
+
+10) Form Based Application Development
+   ------------------------------------
+- In Spring MVC, form-based apps are built using:
+
+- @Controller to serve views
+- @ModelAttribute to bind form data to model objects
+
+-Thymeleaf or JSP for form UI
+- @PostMapping to handle form submissions
+
+Basic flow:
+-----------
+Show form: @GetMapping("/register")
+
+Submit form: @PostMapping("/register")
+
+Use BindingResult to handle validation errors
+
+Example:
+---------
+@GetMapping("/form")
+public String showForm(Model model) {
+    model.addAttribute("user", new User());
+    return "user-form";
+}
+
+@PostMapping("/form")
+public String submitForm(@ModelAttribute User user) {
+    // save user
+    return "success";
+}
+- "We built a registration form using Spring MVC and Thymeleaf with server-side validation."
+
+11) Spring Web MVC form tag library
+   --------------------------------
+- Spring provides a form tag library to bind HTML forms with model attributes and simplify form handling in JSP-based applications.
+
+It's defined using the taglib directive:
+---------------------------------------
+- <%@ taglib uri="http://www.springframework.org/tags/form" prefix="form" %>
+
+- Example usage:
+  --------------
+<form:form modelAttribute="user" action="/submit" method="post">
+    <form:input path="name"/>
+    <form:errors path="name"/>
+</form:form>
+
+- "In one legacy JSP project, we used Spring form tags to bind form fields directly to Java model objects."
+
+12) What is Thymeleaf ?
+    -----------------
+-Thymeleaf is a modern server-side Java template engine used to generate dynamic HTML content.
+ -It’s often used with Spring Boot as a replacement for JSP.
+  -Syntax is HTML-friendly and can be previewed in a browser. 
+   - Integrates with Spring MVC using the spring-boot-starter-thymeleaf
+
+13) Form Validation ( validation-starter )
+    ----------------------------------------
+- Spring Boot supports form validation using spring-boot-starter-validation,
+  which includes Hibernate Validator as the default implementation of Jakarta Bean Validation (JSR 380).
+  You annotate model fields with constraints like @NotNull, @Size, @Email, etc.
+
+- <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-validation</artifactId>
+</dependency>
+
+ex:
+---
+@PostMapping("/register")
+public ResponseEntity<?> registerUser(@Valid @RequestBody UserDTO userDto, BindingResult result) {
+    if (result.hasErrors()) {
+        return ResponseEntity.badRequest().body(result.getAllErrors());
+    }
+    return ResponseEntity.ok("User registered");
+}
+
+14) What is @ResponseBody annotation ?
+    ----------------------------------
+- @ResponseBody is used to indicate that the return value of a method should be written directly
+  to the HTTP response body as JSON or XML (depending on the content negotiation).
+
+- It eliminates the need to use a ViewResolver.
+- Commonly used in RESTful APIs.
+
+@GetMapping("/user")
+@ResponseBody
+public User getUser() {
+    return new User("Amrish", "Kumar");
+}
+- Alternatively, using @RestController (which is shorthand for @Controller + @ResponseBody) 
+  on the class level makes all methods return the response body by default.
+
+15) How to make jetty as default embedded server.
+   ---------------------------------------------
+- Spring Boot uses Tomcat as the default embedded server. To use Jetty instead:
+
+- <!-- Exclude Tomcat -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+    <exclusions>
+        <exclusion>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-tomcat</artifactId>
+        </exclusion>
+    </exclusions>
+</dependency>
+
+<!-- Add Jetty -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-jetty</artifactId>
+</dependency>
+
+16) How to configure H2 Database (Embedded Database)
+   ------------------------------------------------
+ - H2 is an in-memory database used for development/testing purposes. It requires minimal configuration.
+
+Steps:
+------
+Add dependency:
+- <dependency>
+    <groupId>com.h2database</groupId>
+    <artifactId>h2</artifactId>
+    <scope>runtime</scope>
+</dependency>
+
+Configure in application.properties:
+-------------------------------------
+application.properties
+-----------------------
+spring.datasource.url=jdbc:h2:mem:testdb         
+spring.datasource.driverClassName=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=sa
+spring.h2.console.enabled=true
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect //Access H2 Console:
+
+Visit http://localhost:8080/h2-console
+
+JDBC URL: jdbc:h2:mem:testdb
+
+17) Web app development using => Web MVC + Data JPA + H2 DB
+  ----------------------------------------------------------
+- For a CRUD web application with Spring MVC, JPA, and H2:
+
+Dependencies:
+-------------
+<dependency>spring-boot-starter-web</dependency>
+<dependency>spring-boot-starter-data-jpa</dependency>
+<dependency>com.h2database</dependency>
+<dependency>spring-boot-starter-thymeleaf</dependency>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
